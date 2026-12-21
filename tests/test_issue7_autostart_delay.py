@@ -26,7 +26,7 @@ def exec_command():
     values = [line.split("=", 1)[1] for line in lines if line.startswith("Exec=")]
     assert len(values) == 1
     parts = shlex.split(values[0])
-    assert parts[:2] == ["sh", "-c"], parts
+    assert len(parts) == 3 and parts[:2] == ["sh", "-c"], parts
     return parts
 
 
@@ -84,13 +84,15 @@ def make_env(tmp_path):
 
 
 def test_autostart_desktop_entry_is_valid_and_delays_five_seconds():
-    if shutil.which("desktop-file-validate"):
-        result = subprocess.run(
-            ["desktop-file-validate", str(AUTOSTART)],
-            text=True,
-            capture_output=True,
-        )
-        assert result.returncode == 0, result.stderr
+    validator = shutil.which("desktop-file-validate")
+    if not validator:
+        pytest.skip("desktop-file-validate not installed")
+    result = subprocess.run(
+        [validator, str(AUTOSTART)],
+        text=True,
+        capture_output=True,
+    )
+    assert result.returncode == 0, result.stderr
 
     command = exec_command()[2]
     assert "sleep 5;" in command
