@@ -1,0 +1,8 @@
+# Issue #33 temporary mitigation for Debian 13 trixie clamav-freshclam
+# 1.4.6+dfsg-1~deb13u1 (Debian Bug #1134489).
+# Keep the freshclam daemon and prevent the redundant once service/timer from
+# being re-enabled by package reinstall or preset processing.
+# Remove this file once trixie ships a fixed clamav-freshclam package and the
+# hook's disable logic is removed.
+disable clamav-freshclam-once.service
+disable clamav-freshclam-once.timer
